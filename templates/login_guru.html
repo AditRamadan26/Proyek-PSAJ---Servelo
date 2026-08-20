@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halaman Login Guru</title>
+    <style>
+        /* =========================================
+           1. PENGATURAN DASAR & LATAR BELAKANG
+           ========================================= */
+        * { 
+            box-sizing: border-box; 
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #17253b;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 8% 12%, rgba(44,126,232,.12) 0 70px, transparent 71px),
+                radial-gradient(circle at 92% 18%, rgba(90,150,235,.10) 0 95px, transparent 96px),
+                radial-gradient(circle at 15% 88%, rgba(73,181,142,.09) 0 85px, transparent 86px),
+                radial-gradient(circle at 88% 82%, rgba(124,93,211,.08) 0 75px, transparent 76px),
+                linear-gradient(135deg, #eef6ff 0%, #f7fbff 48%, #edf5ff 100%);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button, input { 
+            font: inherit; 
+        }
+        
+        button { 
+            cursor: pointer; 
+        }
+
+        /* =========================================
+           2. LAYOUT UTAMA FULLSCREEN (TANPA OVERLAY)
+           ========================================= */
+        #login { 
+            width: 100%;
+            min-height: 100vh;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 20px; 
+        }
+
+        .login-shell { 
+            width: 100%;
+            max-width: 850px; 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            background: #fff;
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(22, 54, 92, 0.08);
+            overflow: hidden; 
+        }
+
+        /* =========================================
+           3. SISI KIRI (VISUAL/BANNER GURU)
+           ========================================= */
+        .login-art { 
+            padding: 45px; 
+            background: linear-gradient(145deg, #0869e8, #1747a7); 
+            color: #fff; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+        }
+
+        .logo { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            font-weight: 800; 
+            font-size: 21px; 
+        }
+
+        .logo-icon { 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 10px; 
+            display: grid; 
+            place-items: center; 
+            font-size: 23px; 
+            background: #fff; 
+            color: #0869e8; 
+        }
+
+        .logo small { 
+            display: block; 
+            font-size: 10px; 
+            font-weight: 500; 
+            color: #d8e8ff; 
+        }
+
+        .login-symbol { 
+            font-size: 85px; 
+            text-align: center; 
+            margin: 20px 0 10px; 
+            line-height: 1;
+        }
+
+        .login-art h2 { 
+            font-size: 29px; 
+            margin: 15px 0 8px; 
+        }
+
+        .login-art p { 
+            font-size: 13px; 
+            line-height: 1.7; 
+            opacity: 0.9; 
+        }
+
+        /* =========================================
+           4. SISI KANAN (FORM LOGIN)
+           ========================================= */
+        .login-form { 
+            padding: 45px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-form h1 { 
+            margin: 0 0 8px; 
+            font-size: 24px; 
+        }
+
+        .login-form .sub { 
+            color: #89949b; 
+            font-size: 12px; 
+            margin-bottom: 28px; 
+        }
+
+        label { 
+            display: block; 
+            font-size: 12px; 
+            font-weight: bold; 
+            margin: 0 0 7px; 
+            color: #17253b;
+        }
+
+        input[type="password"] { 
+            width: 100%; 
+            border: 1px solid #dce3e8; 
+            border-radius: 7px; 
+            padding: 12px 15px; 
+            outline: none; 
+            margin-bottom: 25px; 
+            transition: border-color 0.2s ease;
+        }
+
+        input[type="password"]:focus { 
+            border-color: #0869e8; 
+            box-shadow: 0 0 0 3px rgba(8, 105, 232, 0.1);
+        }
+
+        .login-actions { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 10px; 
+        }
+
+        .btn { 
+            border: 0; 
+            border-radius: 8px; 
+            padding: 12px 20px; 
+            font-size: 14px;
+            font-weight: 700; 
+            width: 100%; 
+            transition: 0.2s; 
+            text-align: center;
+        }
+
+        .btn:hover { 
+            opacity: 0.9; 
+            transform: translateY(-2px); 
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .blue { 
+            background: #0d6efd; 
+            color: #fff; 
+        }
+
+        .gray { 
+            background: #7b8790; 
+            color: #fff; 
+        }
+
+        .notice-box {
+            margin-top: 25px; 
+            background: #f0f6ff; 
+            padding: 12px; 
+            border-radius: 7px; 
+            font-size: 11px; 
+            color: #58708a;
+            line-height: 1.5;
+        }
+
+        /* Pesan Error Jinja */
+        .alert-error {
+            color: #e21f4e;
+            background-color: #fde8ec;
+            border: 1px solid #f8cdd6;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        /* =========================================
+           5. RESPONSIVE / TAMPILAN PONSEL
+           ========================================= */
+        @media (max-width: 768px) {
+            .login-shell { 
+                grid-template-columns: 1fr; 
+            }
+            .login-art { 
+                padding: 35px 25px; 
+                text-align: center; 
+            }
+            .logo {
+                justify-content: center; 
+            }
+            .login-symbol {
+                font-size: 65px; 
+                margin: 15px 0 5px;
+            }
+            .login-art h2 {
+                font-size: 24px;
+            }
+            .login-form { 
+                padding: 35px 25px; 
+            }
+        }
+
+        @media (max-width: 480px) {
+            #login {
+                padding: 15px; 
+            }
+            .login-actions {
+                grid-template-columns: 1fr; 
+                gap: 12px;
+            }
+            .btn {
+                padding: 14px 20px; 
+            }
+            .login-art {
+                padding: 30px 20px;
+            }
+            .login-form {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<section id="login">
+    <div class="login-shell">
+        
+        <!-- ================= BAGIAN VISUAL (KIRI) ================= -->
+        <div class="login-art">
+            <div class="logo">
+                <div class="logo-icon">◇</div>
+                <div>Servelo<br><small>Media Pembelajaran Lokal</small></div>
+            </div>
+            
+            <div class="login-symbol">👨‍🏫</div>
+            
+            <h2>Portal Guru</h2>
+            <p>Kelola materi, video, tugas, dan aktivitas pembelajaran melalui server lokal sekolah.</p>
+        </div>
+        
+        <!-- ================= BAGIAN FORMULIR (KANAN) ================= -->
+        <div class="login-form">
+            <h1>Login Guru</h1>
+            <div class="sub">Masukkan password untuk melanjutkan.</div>
+            
+            <!-- Notifikasi Error Jinja Khusus Guru -->
+            {% with messages = get_flashed_messages(category_filter=["error_guru"]) %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert-error">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Form -->
+            <form action="/login-guru-process" method="POST">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="pass_guru" placeholder="Masukkan password" required>
+                
+                <div class="login-actions">
+                    <button type="button" class="btn gray" onclick="history.back()">Kembali</button>
+                    <button type="submit" class="btn blue">Login</button>
+                </div>
+            </form>
+            
+            <div class="notice-box">
+                ⓘ Akses hanya tersedia melalui jaringan lokal.
+            </div>
+        </div>
+
+    </div>
+</section>
+
+</body>
+</html>

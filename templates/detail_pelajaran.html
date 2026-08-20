@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mata Pelajaran: {{ nama_mapel }} - Servelo</title>
+    <style>
+        /* =========================================
+           1. VARIABEL & PENGATURAN DASAR
+           ========================================= */
+        :root {
+            --sidebar-bg: #0b1a3d;
+            --sidebar-active: #0d6efd;
+            --sidebar-text: #a8b2c1;
+            --bg-main: #ffffff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            --banner-bg: #0940cc;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --danger-color: #f43f5e;
+            --warning-color: #f59e0b;
+            --primary-blue: #0940cc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            overflow: hidden;
+        }
+
+        /* =========================================
+           2. SIDEBAR
+           ========================================= */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding: 0 8px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background-color: var(--sidebar-active);
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .brand-text h2 {
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin: 0;
+        }
+
+        .brand-text p {
+            color: var(--sidebar-text);
+            font-size: 11px;
+            font-weight: 400;
+            margin: 0;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .tab-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            background: transparent;
+            color: var(--sidebar-text);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-button:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-button.active {
+            background-color: var(--sidebar-active);
+            color: white;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 12px 16px;
+            transition: color 0.2s;
+        }
+
+        .btn-back:hover {
+            color: white;
+        }
+
+        /* Mobile Header */
+        .mobile-header-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--sidebar-bg);
+            color: white;
+            padding: 12px 16px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 101;
+        }
+
+        .mobile-menu-toggle {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* =========================================
+           3. KONTEN UTAMA
+           ========================================= */
+        .main-content {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+            background: var(--bg-main);
+            position: relative;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        .btn-top-action {
+            background-color: var(--sidebar-active);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-top-action.danger {
+            background-color: var(--danger-color);
+        }
+        .btn-top-action:hover {
+            opacity: 0.9;
+        }
+
+        .subject-banner {
+            background-color: var(--banner-bg);
+            border-radius: 12px;
+            padding: 24px 30px;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .banner-icon {
+            display: flex;
+            gap: 4px;
+            position: relative;
+            width: 40px; 
+            height: 40px;
+        }
+        .banner-icon span {
+            display: block;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        .banner-icon .box-1 { background: #10b981; transform: translateY(6px); }
+        .banner-icon .box-2 { background: #f43f5e; position: absolute; margin-left: 10px; margin-top: 10px; }
+        .banner-icon .box-3 { background: #3b82f6; position: absolute; margin-left: 18px; margin-top: 14px; }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .date-divider {
+            color: var(--text-gray);
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 30px;
+            margin-bottom: 12px;
+            padding-bottom: 5px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 600px;
+        }
+        
+        th {
+            color: var(--text-gray);
+            font-weight: 600;
+            font-size: 13px;
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-dark);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .file-link {
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: color 0.2s;
+            font-weight: 500;
+            word-break: break-all;
+        }
+        .file-link:hover {
+            color: var(--sidebar-active);
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .btn-text-download {
+            color: var(--sidebar-active);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .btn-text-download:hover { text-decoration: underline; }
+
+        .btn-text-edit {
+            background: transparent;
+            color: var(--warning-color);
+            border: none;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0;
+        }
+        .btn-text-edit:hover { text-decoration: underline; }
+
+        .btn-text-delete {
+            background: transparent;
+            color: var(--danger-color);
+            border: none;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0;
+        }
+        .btn-text-delete:hover { text-decoration: underline; }
+
+        /* =========================================
+           4. FLOATING ACTION BUTTON & BULK ACTION
+           ========================================= */
+        .btn-upload-trigger {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background-color: var(--sidebar-active);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 32px;
+            font-weight: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(13, 110, 253, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            z-index: 100;
+        }
+        .btn-upload-trigger:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(13, 110, 253, 0.5);
+        }
+
+        .bulk-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .bulk-actions-group { display: flex; gap: 8px; }
+        .btn-toggle-select {
+            background-color: #e2e8f0; color: var(--text-dark); border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; transition: background 0.2s;
+        }
+        .btn-toggle-select:hover { background-color: #cbd5e1; }
+        .btn-bulk-delete {
+            background-color: var(--danger-color); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; transition: opacity 0.2s;
+        }
+        .btn-bulk-delete:hover { opacity: 0.9; }
+        .col-checkbox { display: none; }
+        .selection-active .col-checkbox { display: table-cell; }
+
+        .alert {
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .alert-success { background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* =========================================
+           5. MODAL SYSTEM
+           ========================================= */
+        .upload-form-overlay, .upload-modal-overlay, .edit-pengumuman-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.6);
+            z-index: 9998;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+            padding: 15px;
+        }
+        .upload-form-content, .upload-modal-content, .edit-pengumuman-content {
+            background: #ffffff;
+            color: var(--text-dark);
+            padding: 24px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .btn-close-modal {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: #f1f5f9;
+            border: none;
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            font-size: 16px; font-weight: bold;
+            color: var(--text-gray);
+            cursor: pointer;
+            display: grid; place-items: center;
+        }
+        .btn-close-modal:hover { background: #e2e8f0; color: var(--text-dark); }
+        .form-group {
+            margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 13px; font-weight: 500;
+        }
+        .input-custom-name, .select-subfolder, input[type="file"] {
+            padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 14px; width: 100%; background: #f8fafc; color: var(--text-dark);
+        }
+        .input-custom-name:focus, .select-subfolder:focus { outline: none; border-color: var(--sidebar-active); background: #fff; }
+        .btn-upload {
+            background-color: var(--sidebar-active); color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; width: 100%; font-size: 14px; font-weight: 600; margin-top: 10px; transition: opacity 0.2s;
+        }
+        .btn-upload:hover { opacity: 0.9; }
+        .progress-bar-bg { width: 100%; background-color: #f1f5f9; border-radius: 20px; overflow: hidden; height: 14px; margin: 20px 0 10px 0; border: 1px solid var(--border-color); }
+        .progress-bar-fill { width: 0%; height: 100%; background-color: var(--success-color); transition: width 0.2s ease; font-size: 10px; color: white; text-align: center; font-weight: bold; line-height: 14px; }
+        
+        .selected-files-box { background: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; max-height: 140px; overflow-y: auto; }
+        .selected-files-box ul { margin: 0; padding-left: 0; list-style: none; font-size: 13px; }
+        .selected-files-box li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-color); gap: 8px; }
+        .selected-files-box li:last-child { border-bottom: none; }
+        .btn-remove-file { background: var(--danger-color); color: white; border: none; border-radius: 4px; padding: 2px 8px; font-size: 11px; cursor: pointer; font-weight: 500; white-space: nowrap; }
+
+        /* =========================================
+           6. MEDIA QUERIES (RESPONSIF MOBILE)
+           ========================================= */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                height: 100vh;
+                overflow: auto;
+            }
+
+            .mobile-header-bar {
+                display: flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -260px;
+                height: 100%;
+                width: 260px;
+                transition: left 0.3s ease;
+                z-index: 1002;
+                padding-top: 60px;
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .main-content {
+                padding: 20px 16px;
+                margin-top: 55px;
+                height: auto;
+                overflow-y: visible;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .page-header h1 {
+                font-size: 20px;
+            }
+
+            .subject-banner {
+                padding: 18px 20px;
+                font-size: 16px;
+                margin-bottom: 20px;
+            }
+
+            .btn-upload-trigger {
+                bottom: 20px;
+                right: 20px;
+                width: 52px;
+                height: 52px;
+                font-size: 26px;
+            }
+
+            .table-responsive {
+                overflow-x: visible;
+            }
+
+            .file-table, .file-table thead, .file-table tbody, .file-table th, .file-table td, .file-table tr {
+                display: block;
+                width: 100%;
+            }
+
+            .file-table {
+                min-width: unset !important;
+            }
+
+            .file-table thead {
+                display: none;
+            }
+
+            .file-table tr {
+                background: #ffffff;
+                border: 1px solid var(--border-color);
+                border-radius: 10px;
+                margin-bottom: 16px;
+                padding: 14px;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            }
+
+            .file-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px 0;
+                border-bottom: 1px solid #f1f5f9;
+                text-align: right;
+            }
+
+            .file-table td:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+            .file-table td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: var(--text-gray);
+                text-align: left;
+                font-size: 13px;
+            }
+
+            .file-table td.col-checkbox {
+                justify-content: flex-start;
+                gap: 10px;
+            }
+
+            .action-cell {
+                justify-content: flex-end;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Bar Header Khusus Ponsel -->
+    <div class="mobile-header-bar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="brand-icon" style="width: 30px; height: 30px; font-size: 14px;">✧</div>
+            <span style="font-weight: 600; font-size: 16px;">Servelo</span>
+        </div>
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Buka Menu">☰</button>
+    </div>
+
+    <!-- Sidebar Layout -->
+    <aside class="sidebar" id="sidebarNav">
+        <div class="brand">
+            <div class="brand-icon">✧</div>
+            <div class="brand-text">
+                <h2>Servelo</h2>
+                <p>Media Pembelajaran</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="tab-button active" onclick="openTab(event, 'tab-materi')">Materi</button>
+            <button class="tab-button" onclick="openTab(event, 'tab-video')">Video</button>
+            <button class="tab-button" onclick="openTab(event, 'tab-tugas')">Pengumpulan Tugas</button>
+            <button class="tab-button" onclick="openTab(event, 'tab-pengumuman')">Pengumuman</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            {% if role == 'siswa' %}
+                <a href="{{ url_for('siswa_page') }}" class="btn-back">↩ Keluar</a>
+            {% elif role == 'guru' %}
+                <a href="{{ url_for('guru_dashboard') }}" class="btn-back">↩ Keluar</a>
+            {% else %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn-back">↩ Keluar</a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <header class="page-header">
+            <h1>Detail Pelajaran</h1>
+            
+            {% if role == 'guru' %}
+                <form action="{{ url_for('toggle_izin_upload', nama_mapel=nama_mapel) }}" method="POST" style="margin:0;">
+                    <button type="submit" class="btn-top-action {% if not status_izin %}danger{% endif %}">
+                        {% if status_izin %}Tutup Akses Siswa{% else %}Buka Akses Siswa{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="subject-banner">
+            <span>{{ nama_mapel }}</span>
+            <div class="banner-icon">
+                <span class="box-1"></span>
+                <span class="box-2"></span>
+                <span class="box-3"></span>
+            </div>
+        </div>
+
+        {% macro render_file_table(grouped_files_subfolder, sub_name) %}
+            {% if grouped_files_subfolder %}
+                
+                {% if role != 'siswa' %}
+                <div class="bulk-action-bar">
+                    <span>Gunakan mode pilih untuk menghapus file massal.</span>
+                    <div class="bulk-actions-group">
+                        <button type="button" class="btn-toggle-select" onclick="toggleSelectionMode(this)">Pilih File</button>
+                        <button type="button" class="btn-bulk-delete" onclick="bulkDelete()">Hapus Terpilih</button>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% for date_label, files in grouped_files_subfolder.items() %}
+                    <div class="date-divider">{{ date_label }}</div>
+                    
+                    <div class="table-responsive">
+                        <table class="file-table">
+                            <thead>
+                                <tr>
+                                    {% if role != 'siswa' %}
+                                    <th class="col-checkbox" style="width: 40px; text-align: center;"><input type="checkbox" onclick="toggleSelectAll(this)"></th>
+                                    {% endif %}
+                                    <th>Nama</th>
+                                    <th style="width: 120px;">Jam</th>
+                                    <th style="width: 100px; text-align: center;">Dilihat</th>
+                                    <th style="width: 100px; text-align: center;">Diunduh</th>
+                                    <th style="width: 150px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in files %}
+                                <tr>
+                                    {% if role != 'siswa' %}
+                                    <td class="col-checkbox" style="text-align: center;" data-label="Pilih"><input type="checkbox" class="file-checkbox" value="{{ file.rel_path }}"></td>
+                                    {% endif %}
+                                    
+                                    <td data-label="Nama">
+                                        {% if role == 'siswa' and sub_name == 'Pengumpulan_Tugas' %}
+                                            <span style="color: var(--text-dark); font-weight: 500;">{{ file.name }}</span>
+                                        {% elif role == 'siswa' %}
+                                            <a href="{{ url_for('siswa_preview_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) }}" class="file-link" title="Klik untuk preview">{{ file.name }}</a>
+                                        {% elif role == 'guru' %}
+                                            <a href="{{ url_for('guru_preview_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) }}" class="file-link" title="Klik untuk preview">{{ file.name }}</a>
+                                        {% else %}
+                                            <a href="{{ url_for('admin_preview_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) }}" class="file-link" title="Klik untuk preview">{{ file.name }}</a>
+                                        {% endif %}
+                                    </td>
+                                    <td style="color: var(--text-gray);" data-label="Jam">{{ file.time }}</td>
+                                    <td style="text-align: center;" data-label="Dilihat">{{ file.preview_count }}</td>
+                                    <td style="text-align: center;" data-label="Diunduh">{{ file.download_count }}</td>
+                                    
+                                    <td data-label="Aksi">
+                                        <div class="action-cell">
+                                            {% if role == 'siswa' and sub_name == 'Pengumpulan_Tugas' %}
+                                                <span style="background-color: #e2e8f0; color: var(--text-gray); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: not-allowed; display: inline-block;">Terkunci</span>
+                                            {% else %}
+                                                {% if role == 'siswa' %}
+                                                    <a href="{{ url_for('siswa_download_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) }}" class="btn-text-download">Download</a>
+                                                {% elif role == 'guru' %}
+                                                    <a href="{{ url_for('guru_download_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) }}" class="btn-text-download">Download</a>
+                                                {% else %}
+                                                    <a href="{{ url_for('download_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) }}" class="btn-text-download">Download</a>
+                                                {% endif %}
+                                            {% endif %}
+
+                                            {% if role != 'siswa' %}
+                                                {% if role == 'guru' %}
+                                                    {% set delete_action = url_for('guru_delete_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) %}
+                                                {% else %}
+                                                    {% set delete_action = url_for('admin_delete_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) %}
+                                                {% endif %}
+
+                                                <form action="{{ delete_action }}" method="POST" onsubmit="return confirm('Hapus file ini?');" style="margin:0;">
+                                                    <button type="submit" class="btn-text-delete">Hapus</button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: var(--text-gray); padding: 40px; font-size: 14px;">Belum ada file di dalam kategori ini.</p>
+            {% endif %}
+        {% endmacro %}
+
+        <div id="tab-materi" class="tab-content active">
+            {{ render_file_table(grouped_files['Materi'], 'Materi') }}
+        </div>
+
+        <div id="tab-tugas" class="tab-content">
+            {{ render_file_table(grouped_files['Pengumpulan_Tugas'], 'Pengumpulan_Tugas') }}
+        </div>
+
+        <div id="tab-video" class="tab-content">
+            {{ render_file_table(grouped_files['Video'], 'Video') }}
+        </div>
+
+        <!-- TAB PENGUMUMAN KHUSUS MAPEL -->
+        <div id="tab-pengumuman" class="tab-content">
+            {% if role != 'siswa' %}
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); padding: 20px; border-radius: 10px; margin-bottom: 25px;">
+                <h3 style="margin-top:0; margin-bottom:15px; font-size: 16px;">Buat Pengumuman Khusus {{ nama_mapel }}</h3>
+                <form action="{{ url_for('tambah_pengumuman', nama_mapel=nama_mapel) }}" method="POST">
+                    <div class="form-group">
+                        <label>Pesan / Informasi (dapat menyertakan link seperti https://...):</label>
+                        <textarea name="pesan" class="input-custom-name" style="height: 90px; resize: vertical;" placeholder="Tuliskan isi pengumuman atau tautan link di sini..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-top-action" style="margin-top: 5px;">Terbitkan Pengumuman</button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% if pengumuman %}
+                {% for item in pengumuman %}
+                <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 10px; padding: 18px; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 12px; color: var(--text-gray);">Dipublikasikan pada: {{ item[1] }}</span>
+                        
+                        {% if role != 'siswa' %}
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <button type="button" class="btn-text-edit btn-trigger-edit" data-index="{{ loop.index0 }}" data-pesan="{{ item[0] }}">Edit</button>
+                            <form action="{{ url_for('hapus_pengumuman', nama_mapel=nama_mapel, index_pengumuman=loop.index0) }}" method="POST" onsubmit="return confirm('Hapus pengumuman ini?');" style="margin:0;">
+                                <button type="submit" class="btn-text-delete">Hapus</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="pengumuman-text" style="font-size: 14px; color: var(--text-dark); line-height: 1.5; white-space: pre-line; margin-bottom: 0;" data-raw="{{ item[0] }}"></p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: var(--text-gray); padding: 40px; font-size: 14px;">Belum ada pengumuman di mata pelajaran ini.</p>
+            {% endif %}
+        </div>
+
+        {% if role != 'siswa' or (role == 'siswa' and status_izin) %}
+            <button type="button" class="btn-upload-trigger" id="openUploadModalBtn" title="Upload File Baru">+</button>
+        {% endif %}
+
+    </main>
+
+    <!-- Modal Form Edit Pengumuman -->
+    {% if role != 'siswa' %}
+    <div id="editPengumumanOverlay" class="edit-pengumuman-overlay">
+        <div class="edit-pengumuman-content">
+            <button type="button" class="btn-close-modal" id="closeEditModalBtn">&times;</button>
+            <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 18px; font-weight: 600;">Edit Pengumuman</h3>
+            <form id="formEditPengumuman" action="" method="POST">
+                <div class="form-group">
+                    <label>Pesan / Informasi:</label>
+                    <textarea id="editPesanInput" name="pesan" class="input-custom-name" style="height: 120px; resize: vertical;" required></textarea>
+                </div>
+                <button type="submit" class="btn-upload">Simpan Perubahan</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Modal Form Upload -->
+    {% if role != 'siswa' or (role == 'siswa' and status_izin) %}
+    <div id="uploadFormOverlay" class="upload-form-overlay">
+        <div class="upload-form-content">
+            <button type="button" class="btn-close-modal" id="closeUploadModalBtn">&times;</button>
+            <h3 style="margin-top: 0; margin-bottom: 20px; font-size: 18px; font-weight: 600;">Upload File Baru {% if role == 'siswa' %}(Tugas){% endif %}</h3>
+
+            {% if role == 'siswa' %}
+                <form id="formUpload" action="{{ url_for('siswa_upload_file_mapel', nama_mapel=nama_mapel) }}" method="POST" enctype="multipart/form-data">
+            {% elif role == 'guru' %}
+                <form id="formUpload" action="{{ url_for('guru_upload_file_mapel', nama_mapel=nama_mapel) }}" method="POST" enctype="multipart/form-data">
+            {% else %}
+                <form id="formUpload" action="{{ url_for('upload_file_mapel', nama_mapel=nama_mapel) }}" method="POST" enctype="multipart/form-data">
+            {% endif %}
+
+                {% if role == 'siswa' %}
+                    <input type="hidden" name="subfolder" value="Pengumpulan_Tugas">
+                {% else %}
+                    <div class="form-group">
+                        <label>Kategori / Subfolder:</label>
+                        <select name="subfolder" class="select-subfolder" required>
+                            <option value="Materi">Materi</option>
+                            <option value="Pengumpulan_Tugas">Pengumpulan Tugas</option>
+                            <option value="Video">Video</option>
+                        </select>
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label>Pilih File:</label>
+                    <input type="file" name="file" id="fileInput" multiple required>
+                </div>
+
+                <div class="form-group" id="fileListContainer" style="display: none;">
+                    <label>File yang dipilih (<span id="fileCount">0</span> file):</label>
+                    <div class="selected-files-box">
+                        <ul id="selectedFilesList"></ul>
+                    </div>
+                </div>
+
+                <div class="form-group" id="groupCustomName">
+                    <label>Ubah nama file:</label>
+                    <input type="text" name="custom_filename" class="input-custom-name">
+                </div>
+
+                <button type="submit" class="btn-upload">Unggah File</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Modal Status Progress Upload -->
+    <div id="uploadModal" class="upload-modal-overlay">
+        <div class="upload-modal-content" style="text-align: center;">
+            <h3 id="uploadStatusText" style="margin-top: 0; font-size: 18px; font-weight: 600;">Mengunggah File...</h3>
+            <div class="progress-bar-bg">
+                <div id="progressBarFill" class="progress-bar-fill">0%</div>
+            </div>
+            <p id="uploadDetailText" style="font-size: 13px; color: var(--text-gray); margin-bottom: 0;">Mohon tunggu, jangan tutup halaman ini.</p>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle Sidebar Navigasi Mobile
+        const mobileToggle = document.getElementById('mobileMenuToggle');
+        const sidebar = document.getElementById('sidebarNav');
+
+        if (mobileToggle && sidebar) {
+            mobileToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                sidebar.classList.toggle('mobile-open');
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+                    sidebar.classList.remove('mobile-open');
+                }
+            });
+        }
+
+        // Parsing URL Otomatis di Tab Pengumuman
+        const pengumumanElements = document.querySelectorAll('.pengumuman-text');
+        pengumumanElements.forEach(el => {
+            let rawText = el.getAttribute('data-raw');
+            if (rawText) {
+                let urlRegex = /(https?:\/\/[^\s]+)/g;
+                let formattedText = rawText.replace(urlRegex, function(url) {
+                    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: var(--sidebar-active); text-decoration: underline;">${url}</a>`;
+                });
+                el.innerHTML = formattedText;
+            }
+        });
+
+        // Event listener modal edit pengumuman (bebas error linter)
+        const editModalOverlay = document.getElementById('editPengumumanOverlay');
+        const formEditPengumuman = document.getElementById('formEditPengumuman');
+        const editPesanInput = document.getElementById('editPesanInput');
+        const namaMapel = "{{ nama_mapel }}";
+
+        document.querySelectorAll('.btn-trigger-edit').forEach(button => {
+            button.addEventListener('click', function() {
+                const index = this.getAttribute('data-index');
+                const pesan = this.getAttribute('data-pesan');
+
+                if (formEditPengumuman && editPesanInput && editModalOverlay) {
+                    formEditPengumuman.action = `/edit_pengumuman/${namaMapel}/${index}`;
+                    editPesanInput.value = pesan;
+                    editModalOverlay.style.display = 'flex';
+                }
+            });
+        });
+    });
+
+    const bulkDeleteUrls = {
+        'siswa': "{{ url_for('siswa_bulk_delete_file_mapel', nama_mapel=nama_mapel) }}",
+        'guru': "{{ url_for('guru_bulk_delete_file_mapel', nama_mapel=nama_mapel) }}",
+        'admin': "{{ url_for('admin_bulk_delete_file_mapel', nama_mapel=nama_mapel) }}"
+    };
+    const currentRole = "{{ role }}";
+
+    function openTab(evt, tabId) {
+        var contents = document.getElementsByClassName("tab-content");
+        for (var i = 0; i < contents.length; i++) {
+            contents[i].classList.remove("active");
+        }
+
+        var buttons = document.getElementsByClassName("tab-button");
+        for (var i = 0; i < buttons.length; i++) {
+            buttons[i].classList.remove("active");
+        }
+
+        document.getElementById(tabId).classList.add("active");
+        evt.currentTarget.classList.add("active");
+
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('selection-active');
+        });
+        document.querySelectorAll('.btn-toggle-select').forEach(btn => {
+            btn.innerText = 'Pilih File';
+            btn.style.backgroundColor = '#e2e8f0';
+        });
+    }
+
+    function toggleSelectionMode(button) {
+        const activeTab = document.querySelector('.tab-content.active');
+        activeTab.classList.toggle('selection-active');
+        
+        if (activeTab.classList.contains('selection-active')) {
+            button.innerText = 'Batal Pilih';
+            button.style.backgroundColor = '#cbd5e1';
+        } else {
+            button.innerText = 'Pilih File';
+            button.style.backgroundColor = '#e2e8f0';
+            activeTab.querySelectorAll('.file-checkbox').forEach(cb => cb.checked = false);
+        }
+    }
+
+    function toggleSelectAll(source) {
+        const activeTab = document.querySelector('.tab-content.active');
+        const checkboxes = activeTab.querySelectorAll('.file-checkbox');
+        checkboxes.forEach(cb => cb.checked = source.checked);
+    }
+
+    function bulkDelete() {
+        const activeTab = document.querySelector('.tab-content.active');
+        const checkedFiles = activeTab.querySelectorAll('.file-checkbox:checked');
+        
+        if (checkedFiles.length === 0) {
+            alert('Belum ada file yang dipilih untuk dihapus!');
+            return;
+        }
+
+        if (!confirm(`Apakah Anda yakin ingin menghapus ${checkedFiles.length} file yang dipilih?`)) {
+            return;
+        }
+
+        const filePaths = Array.from(checkedFiles).map(cb => cb.value);
+        const bulkDeleteUrl = bulkDeleteUrls[currentRole] || bulkDeleteUrls['admin'];
+
+        fetch(bulkDeleteUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ filenames: filePaths })
+        })
+        .then(response => {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                alert('Terjadi kesalahan saat menghapus file.');
+            }
+        })
+        .catch(err => {
+            alert('Terjadi kesalahan koneksi.');
+        });
+    }
+
+    // Control Modal Edit Pengumuman
+    const editModalOverlay = document.getElementById('editPengumumanOverlay');
+    const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+
+    if (closeEditModalBtn && editModalOverlay) {
+        closeEditModalBtn.addEventListener('click', function() {
+            editModalOverlay.style.display = 'none';
+        });
+    }
+
+    if (editModalOverlay) {
+        window.addEventListener('click', function(e) {
+            if (e.target === editModalOverlay) {
+                editModalOverlay.style.display = 'none';
+            }
+        });
+    }
+
+    // Modal Form Upload Control
+    const openBtn = document.getElementById('openUploadModalBtn');
+    const closeBtn = document.getElementById('closeUploadModalBtn');
+    const formOverlay = document.getElementById('uploadFormOverlay');
+
+    if (openBtn && formOverlay) {
+        openBtn.addEventListener('click', function() {
+            formOverlay.style.display = 'flex';
+        });
+    }
+
+    if (closeBtn && formOverlay) {
+        closeBtn.addEventListener('click', function() {
+            formOverlay.style.display = 'none';
+        });
+    }
+
+    if (formOverlay) {
+        window.addEventListener('click', function(e) {
+            if (e.target === formOverlay) {
+                formOverlay.style.display = 'none';
+            }
+        });
+    }
+
+    // Manajemen List File Upload
+    const fileInputElem = document.getElementById('fileInput');
+    const groupCustomName = document.getElementById('groupCustomName');
+    const fileListContainer = document.getElementById('fileListContainer');
+    const selectedFilesList = document.getElementById('selectedFilesList');
+    const fileCountSpan = document.getElementById('fileCount');
+
+    let dt = new DataTransfer();
+
+    if (fileInputElem) {
+        fileInputElem.addEventListener('change', function(e) {
+            for (let i = 0; i < this.files.length; i++) {
+                dt.items.add(this.files[i]);
+            }
+            updateFileList();
+        });
+    }
+
+    function updateFileList() {
+        if (!fileInputElem) return;
+        fileInputElem.files = dt.files;
+        
+        selectedFilesList.innerHTML = '';
+        const totalFiles = dt.files.length;
+
+        if (totalFiles > 0) {
+            fileListContainer.style.display = 'flex';
+            fileCountSpan.innerText = totalFiles;
+
+            for (let i = 0; i < totalFiles; i++) {
+                let li = document.createElement('li');
+                
+                let spanName = document.createElement('span');
+                spanName.textContent = dt.files[i].name;
+                spanName.style.overflow = 'hidden';
+                spanName.style.textOverflow = 'ellipsis';
+                spanName.style.whiteSpace = 'nowrap';
+                spanName.style.marginRight = '10px';
+                
+                let btnRemove = document.createElement('button');
+                btnRemove.type = 'button';
+                btnRemove.className = 'btn-remove-file';
+                btnRemove.innerHTML = 'Batalkan';
+                btnRemove.setAttribute('data-index', i);
+
+                btnRemove.addEventListener('click', function() {
+                    let indexToRemove = parseInt(this.getAttribute('data-index'));
+                    let newDt = new DataTransfer();
+
+                    for (let j = 0; j < dt.files.length; j++) {
+                        if (j !== indexToRemove) {
+                            newDt.items.add(dt.files[j]);
+                        }
+                    }
+                    dt = newDt;
+                    updateFileList();
+                });
+
+                li.appendChild(spanName);
+                li.appendChild(btnRemove);
+                selectedFilesList.appendChild(li);
+            }
+
+            if (totalFiles > 1) {
+                if (groupCustomName) groupCustomName.style.display = 'none';
+            } else {
+                if (groupCustomName) groupCustomName.style.display = 'flex';
+            }
+        } else {
+            fileListContainer.style.display = 'none';
+            if (groupCustomName) groupCustomName.style.display = 'flex';
+            fileInputElem.value = '';
+        }
+    }
+
+    // Ajax Submit Form Upload dengan Progress Bar
+    document.addEventListener('DOMContentLoaded', function() {
+        const uploadForm = document.getElementById('formUpload');
+        
+        if (uploadForm) {
+            uploadForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (!fileInputElem || !fileInputElem.files.length) {
+                    alert('Silakan pilih file terlebih dahulu!');
+                    return;
+                }
+
+                if (formOverlay) {
+                    formOverlay.style.display = 'none';
+                }
+
+                const formData = new FormData(uploadForm);
+                const xhr = new XMLHttpRequest();
+                
+                const modal = document.getElementById('uploadModal');
+                const progressBarFill = document.getElementById('progressBarFill');
+                const uploadStatusText = document.getElementById('uploadStatusText');
+
+                modal.style.display = 'flex';
+                progressBarFill.style.width = '0%';
+                progressBarFill.innerText = '0%';
+                uploadStatusText.innerText = 'Mengunggah File...';
+
+                xhr.upload.addEventListener('progress', function(e) {
+                    if (e.lengthComputable) {
+                        const percentComplete = Math.round((e.loaded / e.total) * 100);
+                        progressBarFill.style.width = percentComplete + '%';
+                        progressBarFill.innerText = percentComplete + '%';
+                    }
+                });
+
+                xhr.addEventListener('load', function() {
+                    if (xhr.status === 200) {
+                        uploadStatusText.innerText = 'Upload Selesai!';
+                        progressBarFill.style.width = '100%';
+                        progressBarFill.innerText = '100%';
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 500);
+                    } else {
+                        alert('Gagal mengunggah file. Silakan coba lagi.');
+                        modal.style.display = 'none';
+                    }
+                });
+
+                xhr.addEventListener('error', function() {
+                    alert('Terjadi kesalahan koneksi saat mengunggah.');
+                    modal.style.display = 'none';
+                });
+
+                xhr.open('POST', uploadForm.action, true);
+                xhr.send(formData);
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

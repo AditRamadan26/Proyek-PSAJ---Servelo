@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servelo - Media Pembelajaran Lokal</title>
+    <style>
+        /* Pengaturan Dasar */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at 8% 12%, rgba(44,126,232,.12) 0 70px, transparent 71px),
+                radial-gradient(circle at 92% 18%, rgba(90,150,235,.10) 0 95px, transparent 96px),
+                radial-gradient(circle at 15% 88%, rgba(73,181,142,.09) 0 85px, transparent 86px),
+                radial-gradient(circle at 88% 82%, rgba(124,93,211,.08) 0 75px, transparent 76px),
+                linear-gradient(135deg,#eef6ff 0%,#f7fbff 48%,#edf5ff 100%);
+            min-height: 100vh;
+            width: 100%;
+            color: #2c3e50;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .22;
+            background-image: radial-gradient(#9bbde0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            width: 420px;
+            height: 420px;
+            right: -170px;
+            bottom: -180px;
+            border: 55px solid rgba(46,119,214,.045);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Wadah Utama (Card Besar Split Layout) - Sekitar 20% lebih besar dari standar awal */
+        .main-wrapper {
+            background-color: #ffffff;
+            width: 100%;
+            min-height: 100vh;
+            border-radius: 0;
+            box-shadow: none;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sisi Kiri: Informasi */
+        .info-section {
+            min-width: 0;
+            padding: clamp(28px, 5vh, 55px) clamp(22px, 4vw, 50px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #0052cc, #2684ff);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(0, 82, 204, 0.3);
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #172b4d;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: #7a869a;
+        }
+
+        /* Styling Elemen Gambar Lokal (Aksara Jawa) */
+        .javanese-script {
+            margin-bottom: 14px;
+        }
+
+        .javanese-script {
+            font-family: "Noto Sans Javanese", "Nirmala UI", serif;
+            color: #ef174d;
+            font-size: clamp(30px, 4vw, 42px);
+            line-height: 1;
+            white-space: nowrap;
+            margin-bottom: 60px;
+        }
+
+        .hero-text {
+            margin-top: 8px;
+        }
+
+        .hero-text h1 {
+            font-size: 30px;
+            font-weight: 700;
+            color: #172b4d;
+            margin-bottom: 14px;
+        }
+
+        .hero-text p {
+            font-size: 14px;
+            color: #5e6c84;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .feature-item {
+            background: #f4f5f7;
+            padding: 14px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            color: #42526e;
+        }
+
+        .feature-item strong {
+            display: block;
+            color: #172b4d;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .lan-badge {
+            background-color: #81b3ff36;
+            color: #004666;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Sisi Kanan: Portal Menu */
+        .portal-section {
+            background: linear-gradient(145deg,#edf6ff 0%,#f8fbff 52%,#e8f2ff 100%);
+            padding: clamp(25px, 5vh, 55px) clamp(18px, 3.5vw, 45px);
+            border-left: 1px solid #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .portal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .portal-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #172b4d;
+            margin-bottom: 6px;
+        }
+
+        .portal-header p {
+            font-size: 13px;
+            color: #7a869a;
+        }
+
+        /* Daftar Tombol Menu */
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .btn-menu {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+            text-decoration: none;
+            background-color: #ffffff;
+            border: 1px solid #e1e4e8;
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .btn-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .btn-text h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #172b4d;
+            margin-bottom: 2px;
+        }
+
+        .btn-text span {
+            font-size: 12px;
+            color: #7a869a;
+        }
+
+        .btn-arrow {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        /* Efek Hover & Warna Khas Masing-masing Portal */
+        .btn-menu:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            border-color: #0052cc;
+        }
+
+        .btn-menu:hover .btn-arrow {
+            transform: translateX(4px);
+        }
+
+        /* Portal Siswa */
+        .btn-siswa .btn-icon { background-color: #e3fcef; color: #006644; }
+        .btn-siswa .btn-arrow { background-color: #e3fcef; color: #006644; }
+
+        /* Portal Guru */
+        .btn-guru .btn-icon { background-color: #deebff; color: #0052cc; }
+        .btn-guru .btn-arrow { background-color: #deebff; color: #0052cc; }
+
+        /* Portal Admin */
+        .btn-admin .btn-icon { background-color: #eae6ff; color: #403294; }
+        .btn-admin .btn-arrow { background-color: #eae6ff; color: #403294; }
+
+        /* --- RESPONSIVITAS --- */
+        @media (max-width: 900px) {
+            body {
+                display: block;
+            }
+
+            .main-wrapper {
+                min-height: 100vh;
+                max-width: none;
+                grid-template-columns: 1fr;
+                border-radius: 0;
+                overflow: visible;
+            }
+
+            .info-section {
+                padding: 30px 22px;
+            }
+
+            .portal-section {
+                padding: 30px 20px;
+                border-left: none;
+                border-top: 1px solid #dfe8f2;
+            }
+
+            .feature-cards {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .info-section {
+                padding: 25px 16px 20px;
+            }
+
+            .brand-header {
+                margin-bottom: 18px;
+            }
+
+            .javanese-script {
+                font-size: 32px;
+                white-space: normal;
+                margin-bottom: 20px;
+            }
+
+            .hero-text {
+                margin-top: 4px;
+            }
+
+            .hero-text h1 {
+                font-size: 27px;
+                line-height: 1.2;
+            }
+
+            .hero-text p {
+                font-size: 13px;
+                line-height: 1.6;
+                margin-bottom: 20px;
+            }
+
+            .feature-cards {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .feature-item {
+                padding: 12px;
+            }
+
+            .lan-badge {
+                font-size: 10px;
+                line-height: 1.45;
+                padding: 10px 11px;
+            }
+
+            .portal-section {
+                padding: 25px 14px 28px;
+            }
+
+            .menu-list {
+                gap: 9px;
+            }
+
+            .btn-menu {
+                padding: 12px;
+                border-radius: 13px;
+            }
+
+            .btn-content {
+                gap: 10px;
+            }
+
+            .btn-icon {
+                width: 42px;
+                height: 42px;
+                flex-basis: 42px;
+            }
+
+            .btn-text h3 {
+                font-size: 13px;
+            }
+
+            .btn-text span {
+                font-size: 8px;
+                white-space: normal;
+                line-height: 1.35;
+            }
+
+            .btn-arrow {
+                width: 25px;
+                height: 25px;
+                flex-basis: 25px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .javanese-script {
+                font-size: 28px;
+                margin-bottom: 17px;
+            }
+
+            .hero-text h1 {
+                font-size: 24px;
+            }
+
+            .btn-text h3 {
+                font-size: 12px;
+            }
+
+            .btn-text span {
+                font-size: 7.5px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <!-- Sisi Kiri: Informasi Website -->
+        <div class="info-section">
+            <div>
+                <div class="brand-header">
+                    <div class="brand-logo">S</div>
+                    <div>
+                        <div class="brand-title">Servelo</div>
+                        <div class="brand-subtitle">Media Pembelajaran Berbasis Jaringan Lokal</div>
+                    </div>
+                </div>
+
+                <!-- Menggunakan Folder Static Flask -->
+                <div class="javanese-script" aria-label="Sugeng rawuh">
+                    ꦱꦸꦒꦼꦁ ꦫꦮꦸꦃ
+                </div>
+
+                <div class="hero-text">
+                    <h1>Media Pembelajaran Lokal</h1>
+                    <p>Servelo inggih punika situs media pembelajaran berbasis jaringan lokal sekolah ingkang dipunginakaken kanggé nyengkuyung kagiyatan sinau siswa. Siswa saged ngakses materi pembelajaran, video pembelajaran, saha ngempalaken tugas kanthi langkung gampil.</p>
+                </div>
+
+                <div class="feature-cards">
+                    <div class="feature-item">
+                        <strong>Materi Pembelajaran</strong>
+                        Akses materi saben mata pelajaran.
+                    </div>
+                    <div class="feature-item">
+                        <strong>Video Pembelajaran</strong>
+                        Video pembelajaran lokal.
+                    </div>
+                    <div class="feature-item">
+                        <strong>Pengumpulan Tugas</strong>
+                        Kirim tugas kanthi gampil.
+                    </div>
+                </div>
+            </div>
+
+            <div class="lan-badge">
+                <span>💡</span> Servelo namung saged diakses ing jaringan lokal (LAN), tanpa internet.
+            </div>
+        </div>
+
+        <!-- Sisi Kanan: Tombol Portal Utama -->
+        <div class="portal-section">
+            <div class="portal-header">
+                <h2>Pilih Portal</h2>
+                <p>Akses sesuai peran pengguna</p>
+            </div>
+
+            <div class="menu-list">
+                <!-- Portal Siswa -->
+                <a href="{{ url_for('siswa_page') }}" class="btn-menu btn-siswa">
+                    <div class="btn-content">
+                        <div class="btn-icon">🎓</div>
+                        <div class="btn-text">
+                            <h3>Portal Siswa</h3>
+                            <span>Materi • Video • Pengumpulan Tugas</span>
+                        </div>
+                    </div>
+                    <div class="btn-arrow">→</div>
+                </a>
+
+                <!-- Portal Guru -->
+                <a href="{{ url_for('guru_page') }}" class="btn-menu btn-guru">
+                    <div class="btn-content">
+                        <div class="btn-icon">👨‍🏫</div>
+                        <div class="btn-text">
+                            <h3>Portal Guru</h3>
+                            <span>Kelola materi • Video • Tugas • Siswa</span>
+                        </div>
+                    </div>
+                    <div class="btn-arrow">→</div>
+                </a>
+
+                <!-- Portal Admin -->
+                <a href="{{ url_for('admin_page') }}" class="btn-menu btn-admin">
+                    <div class="btn-content">
+                        <div class="btn-icon">⚙️</div>
+                        <div class="btn-text">
+                            <h3>Portal Admin</h3>
+                            <span>Kelola pengguna • Mapel • Konten • Server</span>
+                        </div>
+                    </div>
+                    <div class="btn-arrow">→</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
