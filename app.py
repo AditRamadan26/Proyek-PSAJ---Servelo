@@ -730,4 +730,4 @@ def siswa_bulk_delete_file_mapel(nama_mapel):
 # =========================================================================
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=False)
