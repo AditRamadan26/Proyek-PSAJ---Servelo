@@ -880,7 +880,72 @@
         </div>
     </div>
 
+    <!-- Modal Error Upload Custom -->
+    <div id="errorModal" class="upload-modal-overlay">
+        <div class="upload-modal-content" style="text-align: center;">
+            <div style="font-size: 40px; color: var(--danger-color); margin-bottom: 8px;">⚠️</div>
+            <h3 style="margin-top: 0; font-size: 18px; font-weight: 600; color: var(--text-dark);">Gagal Mengunggah</h3>
+            <p id="errorMessageText" style="font-size: 13px; color: var(--text-gray); margin-bottom: 20px;">Gagal mengunggah file. Silakan coba lagi.</p>
+            <button type="button" id="closeErrorModalBtn" style="background-color: var(--danger-color); color: white; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;">Tutup</button>
+        </div>
+    </div>
+
 <script>
+    // =========================================================================
+    // ⏱️ OTOMATIS LOGOUT SETELAH 10 MENIT INAKTIF (KHUSUS GURU & ADMIN)
+    // =========================================================================
+    (function() {
+        const userRole = "{{ role }}";
+        if (userRole === 'guru' || userRole === 'admin') {
+            const TIMEOUT_MS = 10 * 60 * 1000; // 10 menit
+            let inactivityTimer;
+
+            function triggerLogout() {
+                alert('Sesi Anda telah berakhir karena tidak ada aktivitas selama 10 menit.');
+                window.location.href = "{{ url_for('logout') }}";
+            }
+
+            function resetTimer() {
+                clearTimeout(inactivityTimer);
+                inactivityTimer = setTimeout(triggerLogout, TIMEOUT_MS);
+            }
+
+            const events = ['mousemove', 'mousedown', 'keypress', 'scroll', 'touchstart', 'click'];
+            events.forEach(function(event) {
+                window.addEventListener(event, resetTimer, true);
+            });
+
+            resetTimer();
+        }
+    })();
+
+    // Fungsi untuk menampilkan Modal Error Overlay
+    function showErrorModal(message) {
+        const uploadModal = document.getElementById('uploadModal');
+        const errorModal = document.getElementById('errorModal');
+        const errorMessageText = document.getElementById('errorMessageText');
+
+        if (uploadModal) uploadModal.style.display = 'none';
+        if (errorMessageText) errorMessageText.innerText = message || 'Gagal mengunggah file. Silakan coba lagi.';
+        if (errorModal) errorModal.style.display = 'flex';
+    }
+
+    // Event Listener untuk menutup Modal Error
+    const closeErrorModalBtn = document.getElementById('closeErrorModalBtn');
+    const errorModal = document.getElementById('errorModal');
+
+    if (closeErrorModalBtn && errorModal) {
+        closeErrorModalBtn.addEventListener('click', function() {
+            errorModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(e) {
+            if (e.target === errorModal) {
+                errorModal.style.display = 'none';
+            }
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         // Toggle Sidebar Navigasi Mobile
         const mobileToggle = document.getElementById('mobileMenuToggle');
@@ -1135,7 +1200,7 @@
         }
     }
 
-    // Ajax Submit Form Upload dengan Progress Bar
+    // Ajax Submit Form Upload dengan Progress Bar & Overlay Error
     document.addEventListener('DOMContentLoaded', function() {
         const uploadForm = document.getElementById('formUpload');
         
@@ -1144,7 +1209,7 @@
                 e.preventDefault();
 
                 if (!fileInputElem || !fileInputElem.files.length) {
-                    alert('Silakan pilih file terlebih dahulu!');
+                    showErrorModal('Silakan pilih file terlebih dahulu!');
                     return;
                 }
 
@@ -1181,14 +1246,18 @@
                             window.location.reload();
                         }, 500);
                     } else {
-                        alert('Gagal mengunggah file. Silakan coba lagi.');
-                        modal.style.display = 'none';
+                        let responseError = 'Gagal mengunggah file. Silakan coba lagi.';
+                        try {
+                            const res = JSON.parse(xhr.responseText);
+                            if (res.message) responseError = res.message;
+                        } catch(err) {}
+
+                        showErrorModal(responseError);
                     }
                 });
 
                 xhr.addEventListener('error', function() {
-                    alert('Terjadi kesalahan koneksi saat mengunggah.');
-                    modal.style.display = 'none';
+                    showErrorModal('Terjadi kesalahan koneksi saat mengunggah.');
                 });
 
                 xhr.open('POST', uploadForm.action, true);

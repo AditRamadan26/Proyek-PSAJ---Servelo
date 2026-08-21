@@ -3,12 +3,23 @@ import sqlite3
 import time
 from datetime import datetime, date, timedelta
 from functools import wraps
+from dotenv import load_dotenv
 from flask import Flask, render_template, redirect, url_for, request, session, flash, send_from_directory, jsonify
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 
+# 1. Muat variabel dari file .env
+load_dotenv()
+
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'lokalmediaserver_secret_key_123')
+
+# 2. Ambil SECRET_KEY dari .env (Hentikan aplikasi jika tidak ditemukan)
+app.secret_key = os.environ.get('secret_key')
+if not app.secret_key:
+    raise RuntimeError("KEAMANAN ERROR: 'secret_key' belum diatur di file .env!")
+
+# Set durasi sesi permanen menjadi 10 menit
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(minutes=10)
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
@@ -21,12 +32,86 @@ SUBFOLDERS = ['Materi', 'Pengumpulan_Tugas', 'Video']
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
-PASS_ADMIN_HASH = generate_password_hash("admin123")
-PASS_GURU_HASH = generate_password_hash("guru123")
+# -------------------------------------------------------------------------
+# 🛡️ KEAMANAN UPLOAD FILE (BLACKLIST EKSTENSI)
+# -------------------------------------------------------------------------
+BLOCKED_EXTENSIONS = {
+    'exe', 'bat', 'cmd', 'sh', 'php', 'phtml', 'php3', 'php4', 'php5', 'phps', 
+    'py', 'pl', 'cgi', 'js', 'jar', 'vbs', 'scr', 'msi', 'com', 'htc', 'htm', 'html',
+    'asp', 'aspx', 'jsp', 'dll', 'so', 'ps1'
+}
+
+def is_allowed_file(filename):
+    """Memeriksa apakah file memiliki ekstensi yang aman (bukan eksekusi/skrip)."""
+    if '.' not in filename:
+        return True
+    
+    # Ambil ekstensi paling akhir
+    ext = filename.rsplit('.', 1)[1].lower()
+    
+    # Cegah jika ekstensi termasuk dalam daftar terlarang
+    if ext in BLOCKED_EXTENSIONS:
+        return False
+        
+    return True
+
+# 3. Ambil password plaintext dari .env lalu ubah menjadi hash
+admin_plain_pass = os.environ.get('passwod_admin')
+guru_plain_pass = os.environ.get('password_guru')
+
+if not admin_plain_pass or not guru_plain_pass:
+    raise RuntimeError("password guru dan password admin tidak teridentifikasi")
+
+PASS_ADMIN_HASH = generate_password_hash(admin_plain_pass)
+PASS_GURU_HASH = generate_password_hash(guru_plain_pass)
 
 # Menyimpan status izin unggah siswa secara in-memory per mata pelajaran
 izin_upload_mapel = {}
 last_download_tracker = {}
+
+# -------------------------------------------------------------------------
+# 🔒 TRACKER BATAS LOGIN (RATE LIMITING)
+# -------------------------------------------------------------------------
+login_attempts = {}
+
+def check_login_rate_limit():
+    """Memeriksa apakah IP pengguna sedang diblokir karena terlalu banyak percobaan gagal."""
+    ip = request.remote_addr
+    now = time.time()
+    
+    if ip in login_attempts:
+        data = login_attempts[ip]
+        if data['lockout_until'] > now:
+            sisa_detik = int(data['lockout_until'] - now)
+            return False, f"Terbaru: Terlalu banyak percobaan login gagal! Coba lagi dalam {sisa_detik} detik."
+        elif data['lockout_until'] != 0 and data['lockout_until'] <= now:
+            login_attempts[ip] = {'attempts': 0, 'lockout_until': 0}
+            
+    return True, None
+
+def record_failed_login():
+    """Mencatat kegagalan login dan memberlakukan pemblokiran jika mencapai limit 7 kali."""
+    ip = request.remote_addr
+    now = time.time()
+    
+    if ip not in login_attempts:
+        login_attempts[ip] = {'attempts': 1, 'lockout_until': 0}
+    else:
+        login_attempts[ip]['attempts'] += 1
+
+    count = login_attempts[ip]['attempts']
+    if count >= 7:
+        login_attempts[ip]['lockout_until'] = now + 120
+        return f"Terlalu banyak percobaan login! Anda diblokir sementara selama 2 menit."
+    
+    sisa = 7 - count
+    return f"Password salah! Silakan coba lagi. (Sisa percobaan: {sisa})"
+
+def reset_login_attempts():
+    """Mereset catatan kegagalan jika berhasil login."""
+    ip = request.remote_addr
+    if ip in login_attempts:
+        del login_attempts[ip]
 
 # =========================================================================
 # 🛡️ HELPER KEAMANAN & DEKORATOR OTENTIKASI
@@ -201,7 +286,7 @@ def get_grouped_files(nama_mapel):
 
 
 def handle_upload(nama_mapel, role_name):
-    """Fungsi umum untuk memproses unggahan file."""
+    """Fungsi umum untuk memproses unggahan file dengan filter ekstensi berbahaya."""
     files = request.files.getlist('file')
     subfolder = request.form.get('subfolder', 'Pengumpulan_Tugas' if role_name == 'Siswa' else 'Materi')
     custom_name = request.form.get('custom_filename', '').strip()
@@ -212,17 +297,35 @@ def handle_upload(nama_mapel, role_name):
 
     os.makedirs(target_dir, exist_ok=True)
     uploaded_count = 0
+    rejected_files = []
 
     for file in files:
         if file and file.filename != '':
+            # 1. Validasi Ekstensi Berbahaya
+            if not is_allowed_file(file.filename):
+                rejected_files.append(file.filename)
+                continue
+
+            # 2. Penamaan Aman
             if len(files) == 1 and custom_name:
                 original_ext = os.path.splitext(file.filename)[1]
                 filename = secure_filename(custom_name + original_ext)
             else:
                 filename = secure_filename(file.filename)
 
+            # Re-check nama yang sudah disanitasi
+            if not is_allowed_file(filename):
+                rejected_files.append(file.filename)
+                continue
+
             file.save(os.path.join(target_dir, filename))
             uploaded_count += 1
+
+    if rejected_files:
+        return jsonify({
+            'status': 'error', 
+            'message': f'File {", ".join(rejected_files)} ditolak karena mengandung ekstensi berbahaya (.exe, .php, .bat, dll.)'
+        }), 400
 
     if uploaded_count > 0:
         flash(f'{uploaded_count} file berhasil diunggah ke {subfolder} oleh {role_name}!', 'success')
@@ -373,10 +476,19 @@ def admin_page():
 
 @app.route('/login', methods=['POST'])
 def process_login():
+    allowed, lock_message = check_login_rate_limit()
+    if not allowed:
+        flash(lock_message, 'error')
+        return redirect(url_for('admin_page'))
+
     if check_password_hash(PASS_ADMIN_HASH, request.form.get('pass_admin', '')):
+        reset_login_attempts()
+        session.permanent = True  # Mengaktifkan timeout sesi 10 menit
         session['is_admin'] = True
         return redirect(url_for('admin_dashboard'))
-    flash('Password salah! Silakan coba lagi.', 'error')
+
+    err_msg = record_failed_login()
+    flash(err_msg, 'error')
     return redirect(url_for('admin_page'))
 
 
@@ -462,10 +574,19 @@ def guru_page():
 
 @app.route('/login-guru-process', methods=['POST'])
 def process_login_guru():
+    allowed, lock_message = check_login_rate_limit()
+    if not allowed:
+        flash(lock_message, 'error_guru')
+        return redirect(url_for('guru_page'))
+
     if check_password_hash(PASS_GURU_HASH, request.form.get('pass_guru', '')):
+        reset_login_attempts()
+        session.permanent = True  # Mengaktifkan timeout sesi 10 menit
         session['is_guru'] = True
         return redirect(url_for('guru_dashboard'))
-    flash('Password Guru salah! Silakan coba lagi.', 'error_guru')
+
+    err_msg = record_failed_login()
+    flash(err_msg, 'error_guru')
     return redirect(url_for('guru_page'))
 
 
