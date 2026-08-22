@@ -28,29 +28,29 @@
 
         body {
             display: flex;
-            min-height: 100vh;
+            height: 100vh;
             background-color: var(--bg-main);
             color: var(--text-dark);
+            overflow: hidden;
         }
 
         /* =========================================
-           2. SIDEBAR
+           2. SIDEBAR (Disesuaikan)
            ========================================= */
         .sidebar {
             width: 250px;
             background-color: var(--sidebar-bg);
-            /* Pola titik halus seperti di desain */
             background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
             background-size: 20px 20px;
-            color: white;
             display: flex;
             flex-direction: column;
             padding: 24px 16px;
-            flex-shrink: 0;
             border-right: 1px solid rgba(255,255,255,0.05);
+            z-index: 10;
+            transition: transform 0.3s ease;
         }
 
-        .sidebar-logo {
+        .brand {
             display: flex;
             align-items: center;
             gap: 12px;
@@ -58,37 +58,27 @@
             padding: 0 8px;
         }
 
-        .logo-icon {
-            background-color: #0d6efd;
+        .brand-icon {
             width: 36px;
             height: 36px;
+            background-color: var(--sidebar-active);
             border-radius: 8px;
             display: grid;
             place-items: center;
+            color: white;
             font-size: 18px;
             font-weight: bold;
+        }
+
+        .brand-text h2 {
             color: white;
-        }
-
-        .logo-text {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .logo-text span {
             font-size: 20px;
             font-weight: 700;
             line-height: 1.1;
+            margin: 0;
         }
 
-        .logo-text small {
-            font-size: 11px;
-            color: var(--sidebar-text);
-            font-weight: 400;
-        }
-
-        .menu-list {
-            list-style: none;
+        .sidebar-nav {
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -96,26 +86,71 @@
         }
 
         .menu-item {
-            display: flex;
-            align-items: center;
+            display: block;
+            width: 100%;
+            text-align: left;
             padding: 12px 16px;
-            border-radius: 8px;
+            background: transparent;
             color: var(--sidebar-text);
             text-decoration: none;
-            font-weight: 500;
+            border-radius: 8px;
             font-size: 14px;
-            gap: 12px;
+            font-weight: 500;
             transition: all 0.2s;
         }
 
         .menu-item:hover {
-            background-color: rgba(255, 255, 255, 0.05);
             color: white;
+            background-color: rgba(255, 255, 255, 0.05);
         }
 
         .menu-item.active {
             background-color: var(--sidebar-active);
             color: white;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 12px 16px;
+            transition: color 0.2s;
+        }
+
+        .btn-back:hover {
+            color: white;
+        }
+
+        /* Mobile Header */
+        .mobile-header-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--sidebar-bg);
+            color: white;
+            padding: 12px 16px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 101;
+        }
+
+        .mobile-menu-toggle {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
         }
 
         /* =========================================
@@ -125,10 +160,9 @@
             flex: 1;
             padding: 30px 40px;
             overflow-y: auto;
-            height: 100vh;
+            background: var(--bg-main);
         }
 
-        /* Header / Sapaan */
         .header-top {
             margin-bottom: 24px;
         }
@@ -137,6 +171,7 @@
             font-size: 24px;
             color: var(--text-dark);
             margin-bottom: 6px;
+            font-weight: 600;
         }
 
         .greeting p {
@@ -144,7 +179,6 @@
             color: var(--text-gray);
         }
 
-        /* Banner */
         .banner {
             background-color: var(--banner-bg);
             border-radius: 12px;
@@ -170,6 +204,9 @@
         .banner-icon {
             display: flex;
             gap: 4px;
+            position: relative;
+            width: 40px; 
+            height: 40px;
         }
         
         .banner-icon .box {
@@ -178,12 +215,9 @@
             border-radius: 4px;
         }
         .box-1 { background: #10b981; transform: translateY(6px); }
-        .box-2 { background: #f43f5e; position: absolute; margin-left: 10px; margin-top: 10px;}
-        .box-3 { background: #3b82f6; position: absolute; margin-left: 18px; margin-top: 14px;}
+        .box-2 { background: #f43f5e; position: absolute; margin-left: 10px; margin-top: 10px; }
+        .box-3 { background: #3b82f6; position: absolute; margin-left: 18px; margin-top: 14px; }
 
-        /* =========================================
-           4. GRID FOLDER
-           ========================================= */
         .section-header {
             display: flex;
             justify-content: space-between;
@@ -258,144 +292,74 @@
         }
 
         /* =========================================
-           5. RESPONSIVE / MOBILE
+           4. RESPONSIVE
            ========================================= */
         @media (max-width: 768px) {
-            body {
-                flex-direction: column;
-            }
-            
-            .sidebar {
-                width: 100%;
-                padding: 16px;
-                flex-direction: row;
-                align-items: center;
-                justify-content: space-between;
-                border-right: none;
-                border-bottom: 1px solid rgba(255,255,255,0.05);
-            }
-            
-            .sidebar-logo {
-                margin-bottom: 0;
-            }
-
-            .menu-list {
-                flex-direction: row;
-                flex: none;
-                gap: 4px;
-            }
-
-            /* Sembunyikan teks menu di hp, sisakan tombol keluar/beranda (opsional) */
-            .menu-item span {
-                display: none;
-            }
-            .menu-item {
-                padding: 10px;
-            }
-
-            .main-content {
-                padding: 20px;
-                height: auto;
-                overflow: visible;
-            }
-            
-            .banner {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 15px;
-                padding: 20px;
-            }
-
-            .banner-icon {
-                display: none; /* Sembunyikan hiasan di HP */
-            }
-
-            .grid-mapel {
-                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-                gap: 15px;
-            }
-            
-            .card-mapel {
-                padding: 20px 15px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .grid-mapel {
-                grid-template-columns: 1fr 1fr;
-            }
+            body { flex-direction: column; height: 100vh; overflow: auto; }
+            .mobile-header-bar { display: flex; }
+            .sidebar { position: fixed; top: 0; left: -260px; height: 100%; width: 260px; transition: left 0.3s ease; z-index: 1002; padding-top: 60px; }
+            .sidebar.mobile-open { left: 0; }
+            .main-content { padding: 20px 16px; margin-top: 55px; }
+            .banner { flex-direction: column; align-items: flex-start; gap: 15px; padding: 18px 20px; margin-bottom: 20px; }
+            .banner-text h2 { font-size: 16px; }
+            .banner-icon { display: none; }
+            .grid-mapel { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .card-mapel { padding: 18px 12px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <div class="sidebar-logo">
-            <div class="logo-icon">◇</div>
-            <div class="logo-text">
-                <span>Servelo</span>
-                <small>Media Pembelajaran</small>
-            </div>
+    <div class="mobile-header-bar">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="brand-icon" style="width: 30px; height: 30px; font-size: 14px;">S</div>
+            <span style="font-weight: 600; font-size: 16px;">Servelo</span>
         </div>
-        
-        <ul class="menu-list">
-            <li>
-                <a href="#" class="menu-item active">
-                    ⌂ <span>Beranda</span>
-                </a>
-            </li>
-            <li style="margin-top: auto;">
-                <!-- Link Keluar (Memanfaatkan route 'awal') -->
-                <a href="{{ url_for('awal') }}" class="menu-item">
-                    ↪ <span>Keluar</span>
-                </a>
-            </li>
-        </ul>
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Buka Menu">☰</button>
+    </div>
+
+    <aside class="sidebar" id="sidebarNav">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div class="brand-text"><h2>Servelo</h2></div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="menu-item active">Beranda</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{{ url_for('awal') }}" class="btn-back">Keluar</a>
+        </div>
     </aside>
 
-    <!-- KONTEN UTAMA -->
     <main class="main-content">
-        
-        <!-- Header -->
         <header class="header-top">
             <div class="greeting">
-                <h1>Halo, {{ role|capitalize }} 👋</h1>
+                <h1>Selamat Datang</h1>
                 <p>Pilih mata pelajaran kanggo ngakses materi, video, lan tugas.</p>
             </div>
         </header>
 
-        <!-- Banner -->
         <div class="banner">
             <div class="banner-text">
                 <h2>Media Pembelajaran Sekolah</h2>
                 <p>Pilih folder mata pelajaran kanggo miwiti sinau.</p>
             </div>
-            <!-- Hiasan kotak warna di pojok kanan banner -->
-            <div class="banner-icon" style="position: relative; width: 40px; height: 40px;">
+            <div class="banner-icon">
                 <div class="box box-1"></div>
                 <div class="box box-2"></div>
                 <div class="box box-3"></div>
             </div>
         </div>
 
-        <!-- Judul Bagian Grid -->
         <div class="section-header">
-            <div class="section-title">
-                📁 Folder Mata Pelajaran
-            </div>
-            <!-- Menggunakan filter Jinja length untuk menghitung jumlah mapel dinamis -->
-            <div class="section-meta">
-                {{ mapel_list|length }} mata pelajaran tersedia
-            </div>
+            <div class="section-title">📁 Folder Mata Pelajaran</div>
+            <div class="section-meta">{{ mapel_list|length }} mata pelajaran tersedia</div>
         </div>
 
-        <!-- Grid Folder Mapel -->
         <div class="grid-mapel">
-            <!-- LOGIC ENDPOINT JINJA DIPERTAHANKAN -->
             {% set endpoint = role ~ '_detail_mapel' if role in ['siswa', 'guru'] else 'admin_detail_mapel' %}
-            
-            <!-- LOOPING FOLDER JINJA DIPERTAHANKAN -->
             {% for mapel in mapel_list %}
                 <a href="{{ url_for(endpoint, nama_mapel=mapel) }}" class="card-mapel">
                     <div class="card-icon">📁</div>
@@ -408,8 +372,27 @@
                 </div>
             {% endfor %}
         </div>
-
     </main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileToggle = document.getElementById('mobileMenuToggle');
+        const sidebar = document.getElementById('sidebarNav');
+
+        if (mobileToggle && sidebar) {
+            mobileToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                sidebar.classList.toggle('mobile-open');
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+                    sidebar.classList.remove('mobile-open');
+                }
+            });
+        }
+    });
+</script>
 
 </body>
 </html>

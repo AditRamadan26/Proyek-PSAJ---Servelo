@@ -147,7 +147,7 @@ def get_safe_path(nama_mapel, filename=""):
 
 
 def init_db():
-    """Inisialisasi tabel database statistik file dan pengumuman."""
+    """Inisialisasi tabel database statistik file, statistik harian, dan pengumuman."""
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.cursor()
         cursor.execute('''
@@ -158,6 +158,16 @@ def init_db():
                 download_count INTEGER DEFAULT 0,
                 preview_count INTEGER DEFAULT 0,
                 UNIQUE(nama_mapel, filename)
+            )
+        ''')
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS daily_stats (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nama_mapel TEXT NOT NULL,
+                tanggal DATE NOT NULL,
+                views INTEGER DEFAULT 0,
+                downloads INTEGER DEFAULT 0,
+                UNIQUE(nama_mapel, tanggal)
             )
         ''')
         cursor.execute('''
@@ -174,7 +184,7 @@ init_db()
 
 
 def increment_stat_safe(nama_mapel, filename, stat_type):
-    """Menambah statistik download/preview dengan jeda throttle 3 detik."""
+    """Menambah statistik download/preview (total & harian) dengan jeda throttle 3 detik."""
     global last_download_tracker
     now = time.time()
     key = f"{nama_mapel}_{filename}_{stat_type}"
@@ -183,9 +193,12 @@ def increment_stat_safe(nama_mapel, filename, stat_type):
         return
     
     last_download_tracker[key] = now
+    today_str = date.today().isoformat()
 
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.cursor()
+        
+        # 1. Update Statistik File Individual
         cursor.execute('''
             INSERT OR IGNORE INTO file_stats (nama_mapel, filename, download_count, preview_count)
             VALUES (?, ?, 0, 0)
@@ -203,6 +216,26 @@ def increment_stat_safe(nama_mapel, filename, stat_type):
                 SET preview_count = preview_count + 1 
                 WHERE nama_mapel = ? AND filename = ?
             ''', (nama_mapel, filename))
+
+        # 2. Update Statistik Harian Per Mapel
+        cursor.execute('''
+            INSERT OR IGNORE INTO daily_stats (nama_mapel, tanggal, views, downloads)
+            VALUES (?, ?, 0, 0)
+        ''', (nama_mapel, today_str))
+
+        if stat_type == 'preview':
+            cursor.execute('''
+                UPDATE daily_stats 
+                SET views = views + 1 
+                WHERE nama_mapel = ? AND tanggal = ?
+            ''', (nama_mapel, today_str))
+        elif stat_type == 'download':
+            cursor.execute('''
+                UPDATE daily_stats 
+                SET downloads = downloads + 1 
+                WHERE nama_mapel = ? AND tanggal = ?
+            ''', (nama_mapel, today_str))
+
         conn.commit()
 
 
@@ -222,6 +255,74 @@ def get_pengumuman(nama_mapel):
         cursor = conn.cursor()
         cursor.execute('SELECT pesan, tanggal FROM pengumuman WHERE nama_mapel = ? ORDER BY id DESC', (nama_mapel,))
         return cursor.fetchall()
+
+# =========================================================================
+# 📊 ROUTE STATISTIK DATA 7 HARI TERAKHIR & PER FILE
+# =========================================================================
+
+@app.route('/api/statistik/<nama_mapel>')
+def api_statistik_mapel(nama_mapel):
+    """API JSON statistik views dan downloads selama 7 hari terakhir serta data per file per folder."""
+    kategori = request.args.get('kategori', 'Materi')
+    if kategori not in SUBFOLDERS:
+        kategori = 'Materi'
+
+    today = date.today()
+    dates_list = [(today - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+    
+    data_map = {d: {'views': 0, 'downloads': 0} for d in dates_list}
+
+    with sqlite3.connect(DB_PATH) as conn:
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT tanggal, views, downloads 
+            FROM daily_stats 
+            WHERE nama_mapel = ? AND tanggal >= ?
+            ORDER BY tanggal ASC
+        ''', (nama_mapel, dates_list[0]))
+        rows = cursor.fetchall()
+
+    for row in rows:
+        t_str, v_cnt, d_cnt = row[0], row[1], row[2]
+        if t_str in data_map:
+            data_map[t_str]['views'] = v_cnt
+            data_map[t_str]['downloads'] = d_cnt
+
+    # Tampilan tanggal yang rapi untuk grafik (contoh: '16 Aug')
+    formatted_labels = [datetime.strptime(d, '%Y-%m-%d').strftime('%d %b') for d in dates_list]
+    views_data = [data_map[d]['views'] for d in dates_list]
+    downloads_data = [data_map[d]['downloads'] for d in dates_list]
+
+    # Ambil Statistik Per File khusus untuk Kategori / Subfolder aktif
+    file_labels = []
+    file_views = []
+    file_downloads = []
+
+    sub_path = get_safe_path(nama_mapel, kategori)
+    stats = get_file_stats(nama_mapel)
+
+    if sub_path and os.path.exists(sub_path):
+        files = [f for f in os.listdir(sub_path) if os.path.isfile(os.path.join(sub_path, f))]
+        files.sort()
+        for f in files:
+            rel_filename = f"{kategori}/{f}"
+            file_stat = stats.get(rel_filename, stats.get(f, {'download': 0, 'preview': 0}))
+            file_labels.append(f)
+            file_views.append(file_stat['preview'])
+            file_downloads.append(file_stat['download'])
+
+    return jsonify({
+        'status': 'success',
+        'kategori': kategori,
+        'labels': formatted_labels,
+        'views': views_data,
+        'downloads': downloads_data,
+        'per_file': {
+            'labels': file_labels,
+            'views': file_views,
+            'downloads': file_downloads
+        }
+    })
 
 # =========================================================================
 # 🛠️ HELPER FILE & PEMPROSESAN LOGIK

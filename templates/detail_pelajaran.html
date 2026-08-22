@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mata Pelajaran: {{ nama_mapel }} - Servelo</title>
+
+    <!-- Library Chart.js untuk Grafik Statistik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
         /* =========================================
            1. VARIABEL & PENGATURAN DASAR
@@ -342,6 +346,37 @@
         }
         .btn-text-delete:hover { text-decoration: underline; }
 
+        /* Sub-tab Statistik */
+        .stat-subtab-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .btn-stat-subtab {
+            background: #f1f5f9;
+            color: var(--text-gray);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-stat-subtab:hover {
+            background: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .btn-stat-subtab.active {
+            background: var(--sidebar-active);
+            color: white;
+        }
+
         /* =========================================
            4. FLOATING ACTION BUTTON & BULK ACTION
            ========================================= */
@@ -405,9 +440,9 @@
         .alert-error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
         /* =========================================
-           5. MODAL SYSTEM
+           5. MODAL SYSTEM & SPINNER ANIMATION
            ========================================= */
-        .upload-form-overlay, .upload-modal-overlay, .edit-pengumuman-overlay {
+        .upload-form-overlay, .upload-modal-overlay, .edit-pengumuman-overlay, .delete-modal-overlay {
             display: none;
             position: fixed;
             top: 0; left: 0;
@@ -419,7 +454,7 @@
             backdrop-filter: blur(4px);
             padding: 15px;
         }
-        .upload-form-content, .upload-modal-content, .edit-pengumuman-content {
+        .upload-form-content, .upload-modal-content, .edit-pengumuman-content, .delete-modal-content {
             background: #ffffff;
             color: var(--text-dark);
             padding: 24px;
@@ -463,6 +498,52 @@
         .selected-files-box li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-color); gap: 8px; }
         .selected-files-box li:last-child { border-bottom: none; }
         .btn-remove-file { background: var(--danger-color); color: white; border: none; border-radius: 4px; padding: 2px 8px; font-size: 11px; cursor: pointer; font-weight: 500; white-space: nowrap; }
+
+        /* Spinner Loader CSS */
+        .spinner-loader {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #f1f5f9;
+            border-top: 4px solid var(--danger-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 15px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .delete-actions-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-cancel-delete {
+            background: #e2e8f0;
+            color: var(--text-dark);
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 50%;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-confirm-delete {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 50%;
+            font-size: 14px;
+            font-weight: 600;
+        }
 
         /* =========================================
            6. MEDIA QUERIES (RESPONSIF MOBILE)
@@ -589,7 +670,7 @@
     <!-- Bar Header Khusus Ponsel -->
     <div class="mobile-header-bar">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <div class="brand-icon" style="width: 30px; height: 30px; font-size: 14px;">✧</div>
+            <div class="brand-icon" style="width: 30px; height: 30px; font-size: 14px;">S</div>
             <span style="font-weight: 600; font-size: 16px;">Servelo</span>
         </div>
         <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Buka Menu">☰</button>
@@ -598,10 +679,9 @@
     <!-- Sidebar Layout -->
     <aside class="sidebar" id="sidebarNav">
         <div class="brand">
-            <div class="brand-icon">✧</div>
+            <div class="brand-icon">S</div>
             <div class="brand-text">
                 <h2>Servelo</h2>
-                <p>Media Pembelajaran</p>
             </div>
         </div>
 
@@ -610,15 +690,18 @@
             <button class="tab-button" onclick="openTab(event, 'tab-video')">Video</button>
             <button class="tab-button" onclick="openTab(event, 'tab-tugas')">Pengumpulan Tugas</button>
             <button class="tab-button" onclick="openTab(event, 'tab-pengumuman')">Pengumuman</button>
+            {% if role != 'siswa' %}
+            <button class="tab-button" onclick="openTab(event, 'tab-statistik')">Statistik</button>
+            {% endif %}
         </nav>
 
         <div class="sidebar-footer">
             {% if role == 'siswa' %}
-                <a href="{{ url_for('siswa_page') }}" class="btn-back">↩ Keluar</a>
+                <a href="{{ url_for('siswa_page') }}" class="btn-back">Keluar</a>
             {% elif role == 'guru' %}
-                <a href="{{ url_for('guru_dashboard') }}" class="btn-back">↩ Keluar</a>
+                <a href="{{ url_for('guru_dashboard') }}" class="btn-back">Keluar</a>
             {% else %}
-                <a href="{{ url_for('admin_dashboard') }}" class="btn-back">↩ Keluar</a>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn-back">Keluar</a>
             {% endif %}
         </div>
     </aside>
@@ -727,7 +810,7 @@
                                                     {% set delete_action = url_for('admin_delete_file_mapel', nama_mapel=nama_mapel, filename=file.rel_path) %}
                                                 {% endif %}
 
-                                                <form action="{{ delete_action }}" method="POST" onsubmit="return confirm('Hapus file ini?');" style="margin:0;">
+                                                <form action="{{ delete_action }}" method="POST" class="form-delete-item" style="margin:0;">
                                                     <button type="submit" class="btn-text-delete">Hapus</button>
                                                 </form>
                                             {% endif %}
@@ -780,7 +863,7 @@
                         {% if role != 'siswa' %}
                         <div style="display: flex; gap: 12px; align-items: center;">
                             <button type="button" class="btn-text-edit btn-trigger-edit" data-index="{{ loop.index0 }}" data-pesan="{{ item[0] }}">Edit</button>
-                            <form action="{{ url_for('hapus_pengumuman', nama_mapel=nama_mapel, index_pengumuman=loop.index0) }}" method="POST" onsubmit="return confirm('Hapus pengumuman ini?');" style="margin:0;">
+                            <form action="{{ url_for('hapus_pengumuman', nama_mapel=nama_mapel, index_pengumuman=loop.index0) }}" method="POST" class="form-delete-item" style="margin:0;">
                                 <button type="submit" class="btn-text-delete">Hapus</button>
                             </form>
                         </div>
@@ -794,6 +877,42 @@
                 <p style="text-align: center; color: var(--text-gray); padding: 40px; font-size: 14px;">Belum ada pengumuman di mata pelajaran ini.</p>
             {% endif %}
         </div>
+
+        <!-- TAB STATISTIK DENGAN SUB-TAB Masing-masing KATEGORI (GURU & ADMIN) -->
+        {% if role != 'siswa' %}
+        <div id="tab-statistik" class="tab-content">
+            <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 25px;">
+                
+                <!-- Sub Tab Navigasi Kategori Statistik -->
+                <div class="stat-subtab-container">
+                    <button type="button" class="btn-stat-subtab active" onclick="switchStatCategory(this, 'Materi')">Materi</button>
+                    <button type="button" class="btn-stat-subtab" onclick="switchStatCategory(this, 'Video')">Video</button>
+                    <button type="button" class="btn-stat-subtab" onclick="switchStatCategory(this, 'Pengumpulan_Tugas')">Pengumpulan Tugas</button>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div>
+                        <h3 id="statTitle" style="font-size: 18px; font-weight: 600; color: var(--text-dark); margin: 0;">Total Aktivitas Materi (7 Hari Terakhir)</h3>
+                        <p style="font-size: 12px; color: var(--text-gray); margin-top: 4px;">Grafik tren Data View (Preview) dan Download file di {{ nama_mapel }}</p>
+                    </div>
+                </div>
+                <div style="position: relative; height: 320px; width: 100%;">
+                    <canvas id="statistikChart"></canvas>
+                </div>
+            </div>
+
+            <!-- GRAFIK DUA: STATISTIK PER FILE DALAM FOLDER -->
+            <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                <div style="margin-bottom: 20px;">
+                    <h3 id="statFileTitle" style="font-size: 18px; font-weight: 600; color: var(--text-dark); margin: 0;">Statistik Per File (Materi)</h3>
+                    <p style="font-size: 12px; color: var(--text-gray); margin-top: 4px;">Perbandingan jumlah View dan Download untuk setiap file di folder terpilih</p>
+                </div>
+                <div style="position: relative; height: 380px; width: 100%;">
+                    <canvas id="statistikPerFileChart"></canvas>
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
         {% if role != 'siswa' or (role == 'siswa' and status_izin) %}
             <button type="button" class="btn-upload-trigger" id="openUploadModalBtn" title="Upload File Baru">+</button>
@@ -880,12 +999,33 @@
         </div>
     </div>
 
-    <!-- Modal Error Upload Custom -->
+    <!-- Modal Konfirmasi & Loader Hapus Item -->
+    <div id="deleteModalOverlay" class="delete-modal-overlay">
+        <div class="delete-modal-content" style="text-align: center;">
+            <div id="deleteConfirmView">
+                <div style="font-size: 40px; color: var(--danger-color); margin-bottom: 8px;"></div>
+                <h3 style="margin-top: 0; font-size: 18px; font-weight: 600;">Konfirmasi Hapus</h3>
+                <p style="font-size: 13px; color: var(--text-gray); margin-top: 8px;" id="deleteConfirmText">Apakah Anda yakin ingin menghapus data ini?</p>
+                <div class="delete-actions-group">
+                    <button type="button" class="btn-cancel-delete" id="btnCancelDelete">Batal</button>
+                    <button type="button" class="btn-confirm-delete" id="btnConfirmDelete">Hapus</button>
+                </div>
+            </div>
+
+            <div id="deleteLoadingView" style="display: none; padding: 10px 0;">
+                <div class="spinner-loader"></div>
+                <h3 style="margin-top: 0; font-size: 18px; font-weight: 600;">Menghapus Data...</h3>
+                <p style="font-size: 13px; color: var(--text-gray); margin-bottom: 0;">Mohon tunggu, proses penghapusan sedang berlangsung.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Error Upload / Action Custom -->
     <div id="errorModal" class="upload-modal-overlay">
         <div class="upload-modal-content" style="text-align: center;">
             <div style="font-size: 40px; color: var(--danger-color); margin-bottom: 8px;">⚠️</div>
-            <h3 style="margin-top: 0; font-size: 18px; font-weight: 600; color: var(--text-dark);">Gagal Mengunggah</h3>
-            <p id="errorMessageText" style="font-size: 13px; color: var(--text-gray); margin-bottom: 20px;">Gagal mengunggah file. Silakan coba lagi.</p>
+            <h3 style="margin-top: 0; font-size: 18px; font-weight: 600; color: var(--text-dark);">Terjadi Kesalahan</h3>
+            <p id="errorMessageText" style="font-size: 13px; color: var(--text-gray); margin-bottom: 20px;">Gagal memproses tindakan. Silakan coba lagi.</p>
             <button type="button" id="closeErrorModalBtn" style="background-color: var(--danger-color); color: white; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;">Tutup</button>
         </div>
     </div>
@@ -922,11 +1062,13 @@
     // Fungsi untuk menampilkan Modal Error Overlay
     function showErrorModal(message) {
         const uploadModal = document.getElementById('uploadModal');
+        const deleteModalOverlay = document.getElementById('deleteModalOverlay');
         const errorModal = document.getElementById('errorModal');
         const errorMessageText = document.getElementById('errorMessageText');
 
         if (uploadModal) uploadModal.style.display = 'none';
-        if (errorMessageText) errorMessageText.innerText = message || 'Gagal mengunggah file. Silakan coba lagi.';
+        if (deleteModalOverlay) deleteModalOverlay.style.display = 'none';
+        if (errorMessageText) errorMessageText.innerText = message || 'Gagal memproses tindakan. Silakan coba lagi.';
         if (errorModal) errorModal.style.display = 'flex';
     }
 
@@ -977,7 +1119,7 @@
             }
         });
 
-        // Event listener modal edit pengumuman (bebas error linter)
+        // Event listener modal edit pengumuman
         const editModalOverlay = document.getElementById('editPengumumanOverlay');
         const formEditPengumuman = document.getElementById('formEditPengumuman');
         const editPesanInput = document.getElementById('editPesanInput');
@@ -995,6 +1137,74 @@
                 }
             });
         });
+
+        // Sistem Overlay Konfirmasi & Progress Hapus Interaktif
+        const deleteModalOverlay = document.getElementById('deleteModalOverlay');
+        const deleteConfirmView = document.getElementById('deleteConfirmView');
+        const deleteLoadingView = document.getElementById('deleteLoadingView');
+        const btnCancelDelete = document.getElementById('btnCancelDelete');
+        const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+        const deleteConfirmText = document.getElementById('deleteConfirmText');
+
+        let targetDeleteForm = null;
+        let bulkDeletePayload = null;
+
+        document.querySelectorAll('.form-delete-item').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                targetDeleteForm = this;
+                bulkDeletePayload = null;
+
+                deleteConfirmText.innerText = 'Apakah Anda yakin ingin menghapus data ini?';
+                deleteConfirmView.style.display = 'block';
+                deleteLoadingView.style.display = 'none';
+                deleteModalOverlay.style.display = 'flex';
+            });
+        });
+
+        window.triggerBulkDeleteModal = function(payload, count) {
+            targetDeleteForm = null;
+            bulkDeletePayload = payload;
+
+            deleteConfirmText.innerText = `Apakah Anda yakin ingin menghapus ${count} file terpilih?`;
+            deleteConfirmView.style.display = 'block';
+            deleteLoadingView.style.display = 'none';
+            deleteModalOverlay.style.display = 'flex';
+        };
+
+        if (btnCancelDelete) {
+            btnCancelDelete.addEventListener('click', function() {
+                deleteModalOverlay.style.display = 'none';
+            });
+        }
+
+        if (btnConfirmDelete) {
+            btnConfirmDelete.addEventListener('click', function() {
+                deleteConfirmView.style.display = 'none';
+                deleteLoadingView.style.display = 'block';
+
+                if (targetDeleteForm) {
+                    targetDeleteForm.submit();
+                } else if (bulkDeletePayload) {
+                    const bulkDeleteUrl = bulkDeleteUrls[currentRole] || bulkDeleteUrls['admin'];
+                    fetch(bulkDeleteUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(bulkDeletePayload)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            showErrorModal('Terjadi kesalahan saat menghapus file.');
+                        }
+                    })
+                    .catch(err => {
+                        showErrorModal('Terjadi kesalahan koneksi.');
+                    });
+                }
+            });
+        }
     });
 
     const bulkDeleteUrls = {
@@ -1025,6 +1235,174 @@
             btn.innerText = 'Pilih File';
             btn.style.backgroundColor = '#e2e8f0';
         });
+
+        // Muat Grafik Materi secara default jika Tab Statistik diaktifkan
+        if (tabId === 'tab-statistik') {
+            loadStatistikChart('Materi');
+        }
+    }
+
+    // =========================================================================
+    // 📊 INISIALISASI DAN INJEKSI GRAFIK CHART.JS (TOTAL & PER FILE)
+    // =========================================================================
+    let myChart = null;
+    let myFileChart = null;
+    let currentCategory = 'Materi';
+
+    function switchStatCategory(btnElement, category) {
+        document.querySelectorAll('.btn-stat-subtab').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+        
+        currentCategory = category;
+        
+        let labelName = 'Materi';
+        if (category === 'Video') labelName = 'Video';
+        if (category === 'Pengumpulan_Tugas') labelName = 'Pengumpulan Tugas';
+        
+        document.getElementById('statTitle').innerText = `Total Aktivitas (7 Hari Terakhir)`;
+        document.getElementById('statFileTitle').innerText = `Statistik Per File (${labelName})`;
+        
+        loadStatistikChart(category);
+    }
+
+    function loadStatistikChart(category) {
+        const namaMapel = "{{ nama_mapel }}";
+        const cat = category || currentCategory || 'Materi';
+
+        fetch(`/api/statistik/${namaMapel}?kategori=${cat}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // 1. GRAFIK TOTAL AKTIVITAS (TREN 7 HARI)
+                    const ctxElem = document.getElementById('statistikChart');
+                    if (ctxElem) {
+                        const ctx = ctxElem.getContext('2d');
+                        if (myChart) myChart.destroy();
+
+                        myChart = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: data.labels,
+                                datasets: [
+                                    {
+                                        label: 'Data View (Preview)',
+                                        data: data.views,
+                                        borderColor: '#3b82f6',
+                                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                        fill: true,
+                                        tension: 0.3,
+                                        pointRadius: 5,
+                                        pointHoverRadius: 7
+                                    },
+                                    {
+                                        label: 'Download',
+                                        data: data.downloads,
+                                        borderColor: '#10b981',
+                                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                        fill: true,
+                                        tension: 0.3,
+                                        pointRadius: 5,
+                                        pointHoverRadius: 7
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { position: 'top', labels: { font: { family: "'Segoe UI', sans-serif", size: 13 } } },
+                                    tooltip: { mode: 'index', intersect: false }
+                                },
+                                scales: {
+                                    y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } },
+                                    x: { grid: { display: false } }
+                                }
+                            }
+                        });
+                    }
+
+                    // 2. GRAFIK PER FILE DALAM FOLDER
+                    const ctxFileElem = document.getElementById('statistikPerFileChart');
+                    if (ctxFileElem) {
+                        const ctxFile = ctxFileElem.getContext('2d');
+                        if (myFileChart) myFileChart.destroy();
+
+                        const rawLabels = data.per_file.labels.length > 0 ? data.per_file.labels : ['Belum ada file'];
+                        const rawViews = data.per_file.views.length > 0 ? data.per_file.views : [0];
+                        const rawDownloads = data.per_file.downloads.length > 0 ? data.per_file.downloads : [0];
+
+                        // Gabungkan data menjadi satu array objek agar bisa diurutkan
+                        let combinedFiles = rawLabels.map((label, index) => {
+                            return {
+                                label: label,
+                                view: rawViews[index] || 0,
+                                download: rawDownloads[index] || 0,
+                                total: (rawViews[index] || 0) + (rawDownloads[index] || 0)
+                            };
+                        });
+
+                        // Urutkan dari yang terbanyak ke paling sedikit (paling sedikit di kiri, paling banyak di kanan)
+                        combinedFiles.sort((a, b) => b.total - a.total);
+
+                        // Pisahkan kembali setelah diurutkan
+                        const sortedLabels = combinedFiles.map(item => item.label);
+                        const sortedViews = combinedFiles.map(item => item.view);
+                        const sortedDownloads = combinedFiles.map(item => item.download);
+                        
+                        // Potong string label jika melebihi 15 karakter
+                        const truncatedLabels = sortedLabels.map(str => str.length > 15 ? str.substring(0, 15) + '...' : str);
+
+                        myFileChart = new Chart(ctxFile, {
+                            type: 'bar',
+                            data: {
+                                labels: truncatedLabels,
+                                datasets: [
+                                    {
+                                        label: 'View (Preview)',
+                                        data: sortedViews,
+                                        backgroundColor: '#3b82f6',
+                                        borderRadius: 6
+                                    },
+                                    {
+                                        label: 'Download',
+                                        data: sortedDownloads,
+                                        backgroundColor: '#10b981',
+                                        borderRadius: 6
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { position: 'top', labels: { font: { family: "'Segoe UI', sans-serif", size: 13 } } },
+                                    tooltip: {
+                                        callbacks: {
+                                            // Menampilkan nama file asli secara lengkap saat di-hover
+                                            title: function(context) {
+                                                const index = context[0].dataIndex;
+                                                return sortedLabels[index];
+                                            }
+                                        }
+                                    }
+                                },
+                                scales: {
+                                    y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } },
+                                    x: { 
+                                        grid: { display: false },
+                                        ticks: {
+                                            maxRotation: 0,
+                                            minRotation: 0,
+                                            font: { size: 11 }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+            })
+            .catch(err => console.error('Error fetching statistik:', err));
     }
 
     function toggleSelectionMode(button) {
@@ -1052,34 +1430,12 @@
         const checkedFiles = activeTab.querySelectorAll('.file-checkbox:checked');
         
         if (checkedFiles.length === 0) {
-            alert('Belum ada file yang dipilih untuk dihapus!');
-            return;
-        }
-
-        if (!confirm(`Apakah Anda yakin ingin menghapus ${checkedFiles.length} file yang dipilih?`)) {
+            showErrorModal('Belum ada file yang dipilih untuk dihapus!');
             return;
         }
 
         const filePaths = Array.from(checkedFiles).map(cb => cb.value);
-        const bulkDeleteUrl = bulkDeleteUrls[currentRole] || bulkDeleteUrls['admin'];
-
-        fetch(bulkDeleteUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ filenames: filePaths })
-        })
-        .then(response => {
-            if (response.ok) {
-                window.location.reload();
-            } else {
-                alert('Terjadi kesalahan saat menghapus file.');
-            }
-        })
-        .catch(err => {
-            alert('Terjadi kesalahan koneksi.');
-        });
+        window.triggerBulkDeleteModal({ filenames: filePaths }, checkedFiles.length);
     }
 
     // Control Modal Edit Pengumuman
